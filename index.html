@@ -1,0 +1,652 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPNFM — 3 Herramientas de Calificaciones</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;margin:0;background:#eef1f6;color:#172033}
+header{background:linear-gradient(180deg,#1F3864,#16294a);color:#fff;padding:20px 0 0}
+.head{max-width:1152px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{display:flex;gap:12px;align-items:flex-start}
+.logo{width:44px;height:44px;flex:none;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+.uni{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#c7d2e8}
+.title{font-size:22px;margin:2px 0 0;line-height:1.2}
+.sub{font-size:14px;color:#c7d2e8;margin-top:2px}
+.chip{background:rgba(255,255,255,.15);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.tabs{max-width:1152px;margin:16px auto 0;padding:0 16px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:0;background:rgba(255,255,255,.12);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;flex:1}
+.tabs button.on{background:#fff;color:#1F3864}
+.wrap{max-width:1152px;margin:0 auto;padding:20px 16px 40px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid #e8edf5}
+h2{margin:0 0 4px;font-size:18px;color:#1F3864}
+h3{margin:14px 0 6px;font-size:14px;color:#1F3864}
+.desc{font-size:14px;color:#667085;margin:0 0 12px}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#667085;margin:12px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #d7dde8;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;background:#fff}
+textarea{min-height:90px;resize:vertical}textarea.tall{min-height:170px}textarea.mono{font-family:Consolas,monospace;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:14px}
+.primary,button.primary{background:#1F3864;color:#fff}.green{background:#16794a;color:#fff}.gray{background:#eef1f6;color:#172033;border:1px solid #d7dde8}.amber{background:#f59e0b}.purple{background:#6d28d9;color:#fff}
+label.btnfile{display:inline-block;background:#1F3864;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+small{color:#667085}
+.note{background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:8px;font-size:13px;color:#172033}
+.ok{background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:8px;font-size:13px}
+.hidden{display:none}
+#previewWrap{display:none;background:#334155;padding:18px;border-radius:10px;margin-top:14px}
+#preview{margin:0 auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.35);overflow:auto}#preview table{table-layout:auto}
+.doc{padding:22px 18px;font-family:Calibri,Arial,sans-serif;color:#000;font-size:9px;line-height:1.15}
+.doc h3,.doc h4{text-align:center;margin:0;font-size:13px}.doc h4{margin-bottom:8px}.meta{font-size:9px;line-height:1.5;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle;word-wrap:break-word;font-size:8.5px}
+th{background:#1F3864;color:#fff;font-weight:700}td.nombre{text-align:left}tr.alt td{background:#D9E1F2}
+.ind{margin-top:10px}.ind td{text-align:left;vertical-align:top;font-size:8.5px;line-height:1.35}.firma{text-align:center;margin-top:18px;font-size:9px;line-height:1.9}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.letters button{width:32px;height:32px;border-radius:999px;border:1px solid #d7dde8;background:#fff;font-weight:700;font-size:13px;padding:0;color:#172033}
+.letters button.on{background:#1F3864;color:#fff;border-color:#1F3864}
+.student{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #d7dde8;background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+.badge{font-weight:800;border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.badge.ok{background:#e6f4ec;color:#16794a}.badge.bad{background:#fdecea;color:#b42318}.badge.mid{background:#fff3d6;color:#8a5a00}
+footer{max-width:1152px;margin:0 auto;padding:0 16px 24px;text-align:center;font-size:12px;color:#667085}
+@media(max-width:700px){.grid,.grid3{grid-template-columns:1fr 1fr}.tabs button{flex:1 1 40%}}
+</style></head><body>
+<header>
+<div class="head">
+<div class="brand">
+<div class="logo">U</div>
+<div>
+<div class="uni">Universidad Pedagógica Nacional Francisco Morazán</div>
+<h1 class="title">UPNFM — Herramientas de Calificaciones</h1>
+<div class="sub">Generador de Prompt · Excel a Word · Buscador de Notas</div>
+</div>
+</div>
+<span class="chip">Oficina de Registro</span>
+</div>
+<div class="tabs">
+<button id="tab1" class="on" onclick="showTab(1)">Generador de Prompt</button>
+<button id="tab2" onclick="showTab(2)">Excel a Word</button>
+<button id="tab3" onclick="showTab(3)">Buscador de Notas</button>
+</div>
+</header>
+<div class="wrap">
+
+<!-- ============ PESTAÑA 1 : SOLO PROMPT ============ -->
+<div id="panel1" class="card">
+<h2>Herramienta 1 · Generador de Prompt</h2>
+<label>Pegue los datos generales tal cual</label>
+<textarea id="p1_datos" class="tall" placeholder="Pegue los datos generales tal cual: Código, Asignatura, UV, Sección, Año, Periodo, Centro, Sede, Carrera, Docente"></textarea>
+<div class="grid">
+<div><label>Código</label><input id="p1_codigo" value=""></div><div><label>Asignatura</label><input id="p1_asig" value=""></div><div><label>UV</label><input id="p1_uv" value=""></div><div><label>Sección</label><input id="p1_sec" value=""></div>
+<div><label>Año</label><input id="p1_anio" value=""></div><div><label>Periodo</label><input id="p1_per" value=""></div><div><label>Centro</label><input id="p1_centro" value=""></div><div><label>Sede</label><input id="p1_sede" value=""></div>
+<div><label>Carrera</label><input id="p1_carrera" value="P. EN EDUCACIÓN BÁSICA (I Y II CICLO)"></div><div><label>Docente</label><input id="p1_docente" value="Jorge Noel Pavón Díaz"></div><div><label>Fecha</label><input id="p1_fecha" value="4 de diciembre, 2026"></div><div><label>Notas especiales</label><input id="p1_notas" placeholder="Ej: usar guion - para vacíos..."></div>
+</div>
+<label>Indicadores — Parte Teórica</label><textarea id="p1_indT" placeholder="Se llenan solos al subir o pegar el Excel de Moodle. Si no trae encabezado, escríbalos aquí."></textarea>
+<label>Indicadores — Parte Práctica</label><textarea id="p1_indP" placeholder="Se llenan solos al subir o pegar el Excel de Moodle. Si no trae encabezado, escríbalos aquí."></textarea>
+<label>Actividades / criterios — descríbalos como quiera</label><textarea id="p1_act" placeholder="Parte Teórica: ... Parte Práctica: ..."></textarea>
+<label>Importar Excel de Moodle — lee los datos y los indicadores</label>
+<input type="file" id="p1_file" accept=".xlsx,.xls,.csv" onchange="p1_cargarArchivo(event)">
+<label>Pegue la tabla del Excel (o súbala con el botón de arriba)</label>
+<textarea id="p1_tabla" class="tall" placeholder="Pegue aquí la tabla del Excel de Moodle, con su encabezado (Cuestionario: I Prueba Formativa... / Tarea: I Evidencia-Visita...). De ese encabezado salen los indicadores."></textarea>
+<div class="btns"><button class="primary" onclick="p1_interpretar()">Interpretar datos generales</button><button class="purple" onclick="p1_generar()">Generar prompt completo</button><button class="green" onclick="p1_copiar()">📋 Copiar prompt</button></div>
+<label>Prompt generado — listo para copiar</label><textarea id="p1_out" class="mono tall" readonly></textarea>
+<div id="p1_msg" class="note" style="margin-top:8px">Pulse «Generar prompt completo».</div>
+</div>
+
+<!-- ============ PESTAÑA 2 : SOLO EXCEL A WORD ============ -->
+<div id="panel2" class="card hidden">
+<h2>Herramienta 2 · Excel a Word — Formato igual al G3</h2>
+<label>Suba el Excel</label><input type="file" id="p2_file" accept=".xlsx,.xls,.csv" onchange="p2_cargarArchivo(event)">
+<p><small>O pegue la tabla directamente (desde Excel, Word o la IA):</small></p>
+<textarea id="p2_tabla" class="tall" placeholder="1&#9;313198300425&#9;JOSE DONALDO AMAYA&#9;5&#9;5&#9;9&#9;9.7&#9;9.6&#9;6.5&#9;44.80&#9;5&#9;5&#9;7.6&#9;8.8&#9;9.8&#9;8.75&#9;44.95&#9;90&#9;Aprobado"></textarea>
+<label>Pegue los datos generales tal cual</label><textarea id="p2_datos"></textarea>
+<div class="grid">
+<div><label>Código</label><input id="p2_codigo" value=""></div><div><label>Asignatura</label><input id="p2_asig" value=""></div><div><label>UV</label><input id="p2_uv" value=""></div><div><label>Sección</label><input id="p2_sec" value=""></div>
+<div><label>Año</label><input id="p2_anio" value=""></div><div><label>Periodo</label><input id="p2_per" value=""></div><div><label>Centro</label><input id="p2_centro" value=""></div><div><label>Sede</label><input id="p2_sede" value=""></div>
+<div><label>Carrera</label><input id="p2_carrera" value="P. EN EDUCACIÓN BÁSICA (I Y II CICLO)"></div><div><label>Docente</label><input id="p2_docente" value="Jorge Noel Pavón Díaz"></div><div><label>Fecha</label><input id="p2_fecha" value="4 de diciembre, 2026"></div><div><label>Nombre del archivo</label><input id="p2_fname" value=""></div>
+</div>
+<label>Indicadores — Parte Teórica</label><textarea id="p2_indT"></textarea>
+<label>Indicadores — Parte Práctica</label><textarea id="p2_indP"></textarea>
+<div class="btns"><button class="primary" onclick="p2_interpretar()">Interpretar datos generales</button><button class="gray" onclick="p2_ejemplo()">Cargar ejemplo G3 (3 filas)</button><button class="amber" onclick="p2_limpiar()">Limpiar tabla</button></div>
+<div id="p2_conteo" class="note" style="margin-top:10px">Suba el Excel o pegue la tabla y pulse Vista previa.</div>
+<h3>Configuración de página — visible antes de descargar</h3>
+<div class="grid3">
+<div><label>Tamaño de papel</label><select id="p2_papel"><option value="legal">Legal (oficio) — como G3</option><option value="letter">Carta</option><option value="a4">A4</option></select></div>
+<div><label>Orientación</label><select id="p2_orient"><option value="landscape">Horizontal</option><option value="portrait">Vertical</option></select></div>
+<div><label>Márgenes</label><select id="p2_margen"><option value="0.4">Estrecho 0.4&quot; (como G3)</option><option value="0.5">0.5&quot;</option><option value="0.7">0.7&quot;</option><option value="1">Normal 1&quot;</option></select></div>
+<div><label>Interlineado</label><select id="p2_inter"><option value="1">1.0 — compacto</option><option value="1.15">1.15</option><option value="1.5">1.5</option></select></div>
+<div><label>Tamaño letra tabla</label><select id="p2_letra"><option value="8.5">8.5 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="7.5">7.5 pt — más compacto</option></select></div>
+<div><label>Ancho vista previa</label><select id="p2_zoom" onchange="p2_render()"><option value="1000">1000 px</option><option value="820">820 px</option><option value="1180">1180 px</option></select></div>
+</div>
+<div class="btns"><button class="primary" onclick="p2_preview()">👁 Vista previa — ver documento completo</button><button class="green" onclick="p2_word()">⬇ Descargar Word (.doc) — formato G3</button></div>
+<div id="previewWrap"><div id="preview"><div id="p2_doc" class="doc"></div></div></div>
+</div>
+
+<!-- ============ PESTAÑA 3 : SOLO GENERAR EXCEL ============ -->
+<div id="panel3" class="card hidden">
+<h2>Buscador de Notas</h2>
+<p class="desc">Sube tu Excel o reutiliza el archivo de la pestaña Excel a Word. Detecta la columna Nombre y la Calificación Final.</p>
+<div class="btns">
+<label class="btnfile">Subir Excel<input type="file" id="bn_file" accept=".xlsx,.xls,.csv" onchange="bn_cargarArchivo(event)" hidden></label>
+<button class="gray" onclick="bn_usarP2()">Usar archivo de la pestaña 2</button>
+<button class="gray" onclick="bn_ejemplo()">Usar tabla de ejemplo</button>
+<button class="gray" onclick="bn_limpiar()">Limpiar</button>
+</div>
+<p class="note" style="margin-top:12px"><b id="bn_total">0 estudiantes</b></p>
+<label>Escribe un nombre...</label>
+<input id="bn_q" placeholder="Escribe un nombre..." oninput="bn_buscar()">
+<div class="letters" id="bn_letras"></div>
+<p style="font-weight:700;margin:14px 0 0">Se encontraron <span id="bn_encontrados">0</span> estudiantes</p>
+<div id="bn_lista"></div>
+<div id="bn_detalle"></div>
+<p class="note" style="margin-top:14px">La búsqueda ignora tildes y mayúsculas y coincide con el primer o segundo nombre.</p>
+</div>
+
+</div>
+<footer>UPNFM — Herramientas de Calificaciones · Oficina de Registro</footer>
+<script>
+function showTab(n){[1,2,3].forEach(i=>{document.getElementById('panel'+i).classList.toggle('hidden',i!==n);document.getElementById('tab'+i).classList.toggle('on',i===n)});}
+function gv(p,id){return document.getElementById(p+'_'+id).value.trim()}
+function sv(p,id,v){if(v)document.getElementById(p+'_'+id).value=v}
+function interpretar(p){
+ let t=(gv(p,'datos')||'').replace(/\s+/g,' ').trim();
+ // Si no hay datos generales pegados, se leen del mismo Excel/tabla (el Excel de la IA trae las líneas 'Código: ... Sección: ...' y 'Centro: ... Docente: ...').
+ if(!t){
+   const lineas=(gv(p,'tabla')||'').split(/\n+/).filter(l=>/Código:|Sección:|Centro:/i.test(l));
+   t=lineas.join(' ').replace(/\s+/g,' ').trim();
+ }
+ const get=(re)=>{const m=t.match(re);return m?m[1].trim():''};
+ // Solo escribe si encontró valor: nunca borra lo que el usuario ya escribió (p. ej. el Docente).
+ const setSi=(k,v)=>{ if(v) sv(p,k,v); };
+ setSi('codigo',get(/C[oó]digo:\s*([^\s]+)/i)); setSi('asig',get(/Asignatura:\s*(.+?)(?:\s+UV:|$)/i)); setSi('uv',get(/UV:\s*([^\s]+)/i));
+ setSi('sec',get(/Secci[oó]n:\s*([^\s]+)/i)); setSi('anio',get(/A[nñ]o:\s*(\d{4})/i)); setSi('per',get(/Periodo:\s*([^\s]+)/i));
+ setSi('centro',get(/Centro:\s*(.+?)(?:\s+Sede:|$)/i)); setSi('sede',get(/Sede:\s*(.+?)(?:\s+Carrera:|$)/i));
+ setSi('carrera',get(/Carrera:\s*(.+?)(?:\s+Docente:|$)/i)); setSi('docente',get(/Docente:\s*(.+)/i));
+ // Línea corta de Moodle, sin etiquetas: EBE1209 LENGUA Y LITERATURA -V1- TEGUCIGALPA, TEGUCIGALPA - FORMACIÓN PERMANENTE 3P 2026
+ if(!gv(p,'codigo')){
+   const mc=t.match(/^([A-Z]{2,}\d+)\s+(.+?)\s*-\s*([A-Z0-9]+)\s*-\s*(.+?)\s*-\s*(.+?)\s+(\d)\s*P\s+(\d{4})/i);
+   if(mc){
+     setSi('codigo',mc[1]); setSi('asig',mc[2]); setSi('sec',mc[3]);
+     setSi('sede',mc[4].split(',')[0].trim()); setSi('centro',mc[5]); setSi('per',mc[6]); setSi('anio',mc[7]);
+   } else {
+     const mc2=t.match(/^([A-Z]{2,}\d+)\s+(.+?)\s*-\s*([A-Z0-9]+)\s*-/i);
+     if(mc2){ setSi('codigo',mc2[1]); setSi('asig',mc2[2]); setSi('sec',mc2[3]); }
+   }
+ }
+ // La carrera siempre es la misma; si quedó vacía, se pone la fija.
+ if(!gv(p,'carrera')) sv(p,'carrera','P. EN EDUCACIÓN BÁSICA (I Y II CICLO)');
+}
+function parseFilas(text){
+  if(!text.trim())return[];
+  const sinCorreo=pp=>pp.filter(c=>!/@/.test(c)&&!/^\s*UPNFM\s*$/i.test(c));
+  const bruto=text.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    let parts=l.includes('\t')?l.split('\t'):l.includes('|')?l.split('|'):l.split(/;|,/); return parts.map(s=>s.trim());
+  });
+  // --- cuántas columnas tipo Sede hay entre el Carnet y la primera nota ---
+  let sedeCols=0;
+  const hdr=bruto.find(r=>r.some(c=>/^nombre$/i.test(c))&&r.some(c=>/carnet/i.test(c)))||bruto.find(r=>r.some(c=>/cuestionario:|tarea:/i.test(c)));
+  if(hdr){
+    const ci=hdr.findIndex(c=>/carnet/i.test(c));
+    if(ci>=0){
+      let q=ci+1;
+      while(q<hdr.length){
+        const v=(hdr[q]||'').trim();
+        if(/correo|instituci.n|email/i.test(v)){ q++; continue; } // estas se eliminan con sinCorreo
+        if(/^(centro|sede|grupo|secci.n)$/i.test(v)){ sedeCols++; q++; continue; }
+        break;
+      }
+    }
+  }
+  if(!sedeCols){
+    const despuesTexto=pp=>{
+      const a=sinCorreo(pp); let k=0; while(k<a.length&&(a[k]||'').trim()==='') k++;
+      if(/^\d+$/.test((a[k]||'').trim())) return false;
+      for(let q=k;q<a.length;q++){
+        if(/^\d{6,}$/.test((a[q]||'').trim())){
+          const sig=(a[q+1]||'').trim();
+          return sig!==''&&!/^-?\d+(\.\d+)?$/.test(sig)&&sig!=='-';
+        }
+      }
+      return false;
+    };
+    if(bruto.some(despuesTexto)) sedeCols=1;
+    else{
+      let tot=0, vac=0;
+      bruto.forEach(pp=>{
+        const a=sinCorreo(pp); let k=0; while(k<a.length&&(a[k]||'').trim()==='') k++;
+        if(/^\d+$/.test((a[k]||'').trim())) return;
+        for(let q=k;q<a.length;q++){
+          if(/^\d{6,}$/.test((a[q]||'').trim())){ tot++; if((a[q+1]||'').trim()==='') vac++; break; }
+        }
+      });
+      if(tot>0&&vac/tot>=0.5) sedeCols=1; // casi todas traen vacío tras el Carnet: es la columna Sede vacía
+    }
+  }
+  const crudo=bruto.filter(p=>{
+    if(p.length<3) return false;
+    const j=p.join(' ');
+    if(p.every(c=>c==='')) return false;
+    if(/^\s*(No|N°|#)\b/i.test(p[0])) return false;
+    if(/Carnet/i.test(p[1]||'')) return false;
+    if(p.some(c=>/^nombre$/i.test(c))&&p.some(c=>/carnet/i.test(c))) return false; // encabezado de Moodle
+    if(p.some(c=>/cuestionario:|tarea:/i.test(c))) return false; // encabezado de Moodle
+    if(/^(I|II|III|IV|V|VI|VII)$/i.test(p[0])) return false;
+    if(/^\s*(I|II|III|IV|V|VI|VII)\s*:/i.test(p[0]||'')) return false;
+    if(/^\s*(I|II|III|IV|V|VI|VII)\s*:/i.test(p[2]||'')) return false;
+    if(/INDICADORES|Recuperación|Parte Teórica|Parte Práctica|Calificación Final|Observaciones/i.test(j)) return false;
+    if(/^c[oó]digo:/i.test(p[0]||'')) return false;
+    if(/asignatura:|docente:|carrera:/i.test(j)) return false;
+    return true;
+  });
+  return crudo.map((p,i)=>{
+    const a=sinCorreo(p);
+    let k=0; while(k<a.length&&(a[k]||'').trim()==='') k++;
+    const c0=(a[k]||'').trim(), c1=(a[k+1]||'').trim();
+    if(/^\d{6,}$/.test(c0)) return p; // empieza con Carnet: [Carnet, Nombre...] ya está bien
+    if(/^\d+$/.test(c0)&&/^\d+$/.test(c1)) return p; // [No, Carnet, Nombre...] ya está bien
+    // Nombre primero (Moodle): Nombres | Apellidos | Carnet | [Sede] | notas...
+    let j=k;
+    while(j<a.length&&/^\d{0,4}$/.test((a[j]||'').trim())) j++; // saltar No y vacíos iniciales
+    const partes=[];
+    while(j<a.length){ const v=(a[j]||'').trim(); if(v===''||/^\d+$/.test(v)||v==='-') break; partes.push(v); j++; }
+    while(j<a.length&&(a[j]||'').trim()==='') j++;
+    let carnet='';
+    if(j<a.length&&/^\d{6,}$/.test((a[j]||'').trim())){ carnet=(a[j]||'').trim(); j++; }
+    j+=sedeCols; // quitar la(s) columna(s) Sede (venga con texto o vacía)
+    let resto=a.slice(j);
+    if(resto.length>=2&&/^\d{7,}$/.test((resto[resto.length-1]||'').trim())&&/^-?\d+(\.\d+)?$/.test((resto[resto.length-2]||'').trim())) resto.pop(); // ID final de Moodle
+    let obs='';
+    if(resto.length&&/^(aprobado|reprobado|no se presentó)$/i.test((resto[resto.length-1]||'').trim())) obs=resto.pop().trim();
+    if(!obs){
+      const fin=parseFloat(resto[resto.length-1]);
+      if(resto.length&&resto.every(c=>c===''||c==='-')) obs='No se presentó';
+      else if(!isNaN(fin)) obs=fin>=65?'Aprobado':'Reprobado';
+    }
+    const nombre=partes.join(' ');
+    if(!nombre) return p;
+    return [String(i+1),carnet,nombre].concat(resto).concat([obs]);
+  });
+}
+function normalizar(filas){
+ if(!filas.length) return [];
+ // Longitud más frecuente: las columnas que trae EL CURSO (17 si son 5+5, 19 si son 6+6). Nunca se inventa la VI.
+ const freq={}; filas.forEach(r=>{freq[r.length]=(freq[r.length]||0)+1});
+ let target=filas[0].length, best=0; for(const k in freq){ if(freq[k]>best){best=freq[k]; target=+k;} }
+ return filas.map((p,i)=>{
+  let a=[...p];
+  if(a.length===target-1 && !/^\d+$/.test(a[0]||'')) a.unshift(String(i+1)); // fila sin No inicial
+  while(a.length<target) a.push('');
+  a=a.slice(0,target);
+  const fin=target-2, obs=target-1;
+  const fv=parseFloat(a[fin]); if(!isNaN(fv)) a[fin]=String(Math.round(fv)); // Calificación Final redondeada sin decimales
+  const notas=a.slice(3,fin);
+  if(notas.length && notas.every(c=>c==='-'||c==='')){ a[fin]='-'; a[obs]='No se presentó'; }
+  else if(!a[obs] || a[obs]==='-'){ const f=parseFloat(a[fin]); if(!isNaN(f)) a[obs]= f>=65?'Aprobado':'Reprobado'; }
+  return a;
+ });
+}
+// Columnas de cada parte según el ancho real de las filas (5+5 -> 17 columnas, 6+6 -> 19).
+function partesDe(filas){ const n=(filas[0]||[]).length||17; const nT=Math.max(1,Math.round((n-7)/2)); return {n:n, nT:nT, nP:nT}; }
+function romanos(n){ return ['I','II','III','IV','V','VI','VII'].slice(0,n); }
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+// Extrae los indicadores del encabezado de Moodle pegado en la tabla.
+// Cada encabezado de actividad es UN indicador: 'Cuestionario: I Prueba Formativa Unidad - 1 (Real)' -> 'I: Prueba Formativa Unidad 1.'
+// 'Tarea: I Evidencia-Visita 1 (Real)' -> 'I: Evidencia - Visita 1.'
+// Solo escribe los campos si la tabla trae encabezado; si no lo trae, conserva los indicadores que ya estaban.
+function extraerIndicadoresMoodle(p){
+  try{
+    const txt=gv(p,'tabla')||'';
+    const orden={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7};
+    const teo=[], pra=[], vistos=new Set();
+    // Se recorren TODAS las líneas: el encabezado de Moodle puede venir partido en varias líneas al pegar.
+    txt.split(/\n+/).forEach(l=>{
+      const celdas=l.includes('\t')?l.split('\t'):l.split('|');
+      celdas.forEach(c=>{
+        const esCu=/Cuestionario:/i.test(c), esTa=/Tarea:/i.test(c);
+        if(!esCu && !esTa) return;
+        let m=c.match(/(?:Cuestionario|Tarea):\s*([IVXL]+)?[.]?\s*(.+?)\s*\(/i);
+        if(!m) return;
+        let nombre=(m[2]||'').trim().replace(/\s*-\s*/g,' ').replace(/\s+/g,' ').trim();
+        nombre=nombre.replace(/Evidencia\s*-?\s*Visita/i,'Evidencia - Visita');
+        if(!nombre) return;
+        const clave=(esCu?'C:':'T:')+nombre.toLowerCase();
+        if(vistos.has(clave)) return; vistos.add(clave);
+        (esCu?teo:pra).push(nombre);
+      });
+    });
+    // Los números romanos se asignan por orden dentro de cada parte (I, II, III...), no por lo que diga el encabezado,
+    // para que ninguna actividad quede sin su número ni se duplique.
+    const armar=(arr)=>arr.map((nombre,i)=>['I','II','III','IV','V','VI','VII'][i]+': '+nombre+'.').join('\n');
+    if(teo.length||pra.length){
+      if(teo.length) sv(p,'indT',armar(teo));
+      if(pra.length) sv(p,'indP',armar(pra));
+      return;
+    }
+    // Si no hay encabezado de Moodle, leer la tablita INDICADORES que trae el Excel de la IA:
+    // después de la línea 'INDICADORES', cada fila 'I: ... | I: ...' es un indicador por parte.
+    const lineas=txt.split(/\n+/);
+    const ini=lineas.findIndex(l=>/INDICADORES/i.test(l));
+    if(ini>=0){
+      const t2=[], p2=[];
+      for(let k=ini+1;k<lineas.length;k++){
+        const l=lineas[k];
+        if(/Docente:|Firma:|Fecha:/i.test(l)) break;
+        // La tablita del Excel trae Teórica en la columna A y Práctica en la columna I,
+        // con celdas vacías entre medio por la fusión: se toman las celdas CON contenido, no la 2ª.
+        const celdas=(l.includes('\t')?l.split('\t'):l.split('|')).map(x=>x.trim()).filter(x=>x);
+        const ind=celdas.filter(x=>/^\s*(I|II|III|IV|V|VI|VII)\s*:/i.test(x));
+        if(ind[0]) t2.push(ind[0]);
+        if(ind[1]) p2.push(ind[1]);
+        if(/Recuperación/i.test(l)) p2.push('Recuperación: Nota de recuperación, cuando aplica.');
+      }
+      if(t2.length) sv(p,'indT',t2.join('\n'));
+      if(p2.length) sv(p,'indP',p2.join('\n'));
+    }
+  }catch(e){}
+}
+// --- P1 ---
+function p1_interpretar(){interpretar('p1');extraerIndicadoresMoodle('p1');document.getElementById('p1_msg').textContent='Datos generales interpretados.'}
+function p1_generar(){interpretar('p1');extraerIndicadoresMoodle('p1');
+ const p1_filas=normalizar(parseFilas(document.getElementById('p1_tabla').value));
+ const p1_pt=partesDe(p1_filas), p1_rom=romanos(p1_pt.nT);
+ const p1_enc=['No','Carnet','Nombre'].concat(p1_rom.map(r=>'Teórica '+r)).concat(['Total Teórica']).concat(p1_rom.map(r=>'Práctica '+r)).concat(['Total Práctica','Calificación Final','Observaciones']);
+ const p1_tablaTxt=p1_filas.length?([p1_enc.join('\t')].concat(p1_filas.map(a=>a.join('\t'))).join('\n')):'(ATENCIÓN: No se pegó ninguna tabla de estudiantes en la herramienta, así que no hay filas que entregar. Pida la tabla antes de generar el Excel.)';
+ document.getElementById('p1_out').value=`ROL Y TAREA
+Actúa como un especialista en hojas de calificaciones de la Universidad Pedagógica Nacional Francisco Morazán (UPNFM). Genera SIEMPRE el archivo Excel (.xlsx) con la hoja de calificaciones completa y exacta a partir de los datos que te doy abajo, con el formato oficial.
+
+DATOS GENERALES
+Código: ${gv('p1','codigo')} | Asignatura: ${gv('p1','asig')} | UV: ${gv('p1','uv')} | Sección: ${gv('p1','sec')} | Año: ${gv('p1','anio')} | Periodo: ${gv('p1','per')}
+Centro: ${gv('p1','centro')} | Sede: ${gv('p1','sede')} | Carrera: ${gv('p1','carrera')} | Docente: ${gv('p1','docente')}
+
+ACTIVIDADES / INDICADORES
+Parte Teórica:
+${gv('p1','indT')}
+Parte Práctica:
+${gv('p1','indP')}
+Actividades descritas por el docente:
+${gv('p1','act')||'(Ver indicadores arriba)'}
+
+TABLA DE ESTUDIANTES Y CALIFICACIONES - USA EXACTAMENTE ESTAS FILAS, NO INVENTES NINGUNA
+- Esta es la tabla completa del curso, con los estudiantes y sus notas, en formato copiable con tabulaciones. Úsala tal cual: cada fila es UN estudiante.
+- No agregues, no quites, no inventes estudiantes ni notas. No agregues filas como Participantes, Promedio u otras.
+- Si una celda viene con guion (-), déjala con guion. No pongas 0 donde hay vacío.
+- La Calificación Final ya viene calculada en la tabla; verifícala: debe ser Total Teórica + Total Práctica, redondeada sin decimales.
+${p1_tablaTxt}
+
+INDICADORES OBLIGATORIOS - SIEMPRE, SIEMPRE CREAR EL INDICADOR DE CADA ACTIVIDAD
+- SIEMPRE, SIEMPRE debes crear el indicador de cada actividad para describirla. Nunca entregues el cuadro sin la parte descriptiva de las actividades. Nunca la dejes vacía.
+- Los indicadores NO se inventan: son los encabezados de cada actividad en el Excel de Moodle, tal cual aparecen arriba en ACTIVIDADES / INDICADORES. Cada encabezado de actividad es UN indicador. Ejemplo: el encabezado 'Cuestionario: I Prueba Formativa Unidad - 1 (Real)' es el indicador 'I: Prueba Formativa Unidad 1.'; el encabezado 'Tarea: I Evidencia-Visita 1 (Real)' es el indicador 'I: Evidencia - Visita 1.'
+- Crea UN indicador por CADA actividad que aparece en la tabla, en orden: Teórica I, II, III, IV, V, VI y Práctica I, II, III, IV, V, VI. Si una actividad no existe en este curso, no la inventes, pero cada actividad que SÍ existe en la tabla debe tener su indicador.
+- Cada indicador describe QUÉ hizo el estudiante en esa actividad: el tipo de actividad (tarea, prueba formativa, evidencia, visita, mapa conceptual, actividad didáctica, etc.), el tema y el peso. Formato exacto, una línea por actividad:
+  I: [Tipo de actividad] - [Tema de ESTE curso] [peso]%.
+  II: [Tipo de actividad] - [Tema de ESTE curso] [peso]%.
+- Usa SOLO las actividades y temas de ESTE curso y ESTA sección (los que te di arriba). Nunca copies los indicadores de otro curso, otra sección, ni de otro cuadro. Si el indicador de arriba viene vacío, crea la descripción a partir de las actividades descritas por el docente; si no hay descripción, describe la actividad por su nombre y tipo, pero nunca la dejes en blanco.
+- Si los indicadores de arriba vienen vacíos porque la tabla pegada no trae los nombres de las actividades, IGUAL debes crearlos tú: deduce cada actividad por su columna y por el tema de ESTE curso (por ejemplo, si la columna es Teórica es una Prueba Formativa de la unidad, si es Práctica es una Evidencia/Visita), y escribe UN indicador por cada actividad que existe en la tabla. Nunca entregues los indicadores vacíos.
+
+TABLA INDICADORES EN EL EXCEL - OBLIGATORIA, SIEMPRE, EN EL ARCHIVO .XLSX
+- Después de la tabla principal, agrega SIEMPRE en el mismo archivo Excel la tablita INDICADORES. No la dejes solo en el texto del chat: debe ir DENTRO del Excel.
+- La tablita INDICADORES tiene dos columnas: Parte Teórica | Parte Práctica, con su fila de encabezado.
+- Debajo del encabezado, UNA FILA POR CADA INDICADOR: la fila 1 lleva Teórica I en la columna izquierda y Práctica I en la derecha, la fila 2 lleva Teórica II y Práctica II, y así hasta el último indicador de cada parte. Si una parte tiene más indicadores que la otra, las celdas sobrantes quedan vacías.
+- NUNCA metas todos los indicadores de una parte en una sola celda, ni en una sola fila, ni separados por saltos de línea dentro de la celda. Cada indicador va en su propia fila, para que TODOS queden visibles y ninguno quede recortado ni tapado por el alto de la fila.
+- Al final de la columna Parte Práctica agrega una fila con: Recuperación: Nota de recuperación, cuando aplica.
+- Ajusta el alto de cada fila y activa ajuste de texto, para que cada indicador se lea completo.
+- Después de la tablita INDICADORES agrega: Docente, Firma y Fecha (fecha de hoy).
+
+ENTREGA OBLIGATORIA - SIEMPRE EL ARCHIVO EXCEL
+- SIEMPRE, SIEMPRE entrega el resultado como archivo Excel (.xlsx) descargable, con todo lo que se te pide: tabla principal completa, tablita INDICADORES, Docente, Firma y Fecha.
+- NUNCA entregues solo la tabla en texto, solo la tabla copiable, solo una imagen ni solo una explicación, sin el archivo Excel. La tabla copiable en el chat es un extra, no la entrega.
+- NUNCA preguntes si quiero el Excel, ni digas que lo vas a hacer después, ni lo dejes pendiente. El Excel es la entrega.
+- Si por alguna razón no puedes adjuntar el archivo, dilo de frente y entrega igual la tabla completa con la tablita INDICADORES en texto, pero la entrega normal es SIEMPRE el archivo .xlsx.
+
+REGLAS OBLIGATORIAS
+- No inventes estudiantes, no inventes notas, no agregues filas como Participantes, Promedio u otras.
+- Vacío = guion (-). No pongas 0 donde hay vacío.
+- Calificación Final = suma de Total Teórica + Total Práctica, redondeada sin decimales.
+- Observaciones: Aprobado si Final >= 65, Reprobado si Final < 65. Estudiante sin ninguna nota: todo en guion y Observaciones 'No se presentó'.
+- Entrega SIEMPRE el resultado como archivo Excel (.xlsx) con la tabla principal Y la tablita INDICADORES dentro del mismo archivo, con el formato oficial. Nunca entregues solo la tabla en texto sin el archivo Excel. Además devuelve la tabla en formato copiable con tabulaciones, con estas columnas exactas (solo las actividades que SÍ existen en este curso; si una actividad no existe, no agregues su columna):
+${p1_enc.join(' | ')}
+${gv('p1','notas')?('NOTAS ESPECIALES: '+gv('p1','notas')):''}`;
+ document.getElementById('p1_msg').textContent='Prompt generado con '+p1_filas.length+' estudiantes. Cópielo, péguelo en la IA, y pegue el resultado en la pestaña 2 o 3.';
+}
+async function p1_copiar(){if(!gv('p1','out'))p1_generar();try{await navigator.clipboard.writeText(gv('p1','out'));document.getElementById('p1_msg').textContent='Prompt copiado.'}catch(e){document.getElementById('p1_out').select();document.execCommand('copy');}}
+// --- P2 ---
+let p2_filas=[];
+function p2_interpretar(){interpretar('p2')}
+function p2_ejemplo(){document.getElementById('p2_tabla').value="1\t313198300425\tJOSE DONALDO AMAYA\t5\t5\t9\t9.7\t9.6\t6.5\t44.80\t5\t5\t7.6\t8.8\t9.8\t8.75\t44.95\t90\tAprobado\n2\t827200900105\tMIREYA CLARIS AMAYA ESTRADA\t3\t5\t10\t9\t9.9\t7.6\t44.50\t5\t5\t8.1\t9.1\t9.5\t9\t45.70\t90\tAprobado\n3\t511200801285\tANGELIE NORELY ANDINO CONTRERAS\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\tReprobado";p2_preview();}
+function p2_limpiar(){document.getElementById('p2_tabla').value='';p2_filas=[];p2_render();}
+function p2_parse(){interpretar('p2');extraerIndicadoresMoodle('p2');p2_filas=normalizar(parseFilas(document.getElementById('p2_tabla').value));document.getElementById('p2_conteo').textContent='Se detectaron '+p2_filas.length+' estudiantes. Solo se usarán estas filas, sin inventar ninguna.'}
+function p2_docHTML(){
+ p2_parse();
+ const inter=document.getElementById('p2_inter').value, letra=document.getElementById('p2_letra').value;
+ const pt=partesDe(p2_filas), rom=romanos(pt.nT), finIdx=pt.n-2;
+ let rows=p2_filas.map((a,i)=>'<tr class="'+(i%2===1?'alt':'')+'">'+a.map((c,j)=>{
+  if(j===finIdx) return '<td class="final" style="font-weight:700;font-size:11pt;text-align:center">'+esc(c)+'</td>';
+  return '<td class="'+(j===2?'nombre':'')+'">'+esc(c)+'</td>';
+ }).join('')+'</tr>').join('');
+ // Encabezado G3: No, Carnet, Nombre, Totales, Final y Observaciones UNA sola vez (rowspan=2);
+ // Parte Teórica / Parte Práctica abarcan sus columnas (colspan). La fila 2 solo lleva I, II, III...
+ const th1='<th rowspan="2">No</th><th rowspan="2">Carnet</th><th rowspan="2">Nombre</th><th colspan="'+pt.nT+'">Parte Teórica</th><th rowspan="2">Total</th><th colspan="'+pt.nP+'">Parte Práctica</th><th rowspan="2">Total</th><th rowspan="2" style="white-space:nowrap;font-weight:700">Calificación Final</th><th rowspan="2" style="white-space:nowrap">Observaciones</th>';
+ const th2=rom.map(r=>'<th>'+r+'</th>').join('')+rom.map(r=>'<th>'+r+'</th>').join(''); // Fila 2 solo lleva I, II, III... Los Total ya vienen con rowspan=2 en la fila 1.
+ const indTL=(gv('p2','indT')||'').split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/Recuperación/i.test(x));
+ const indPL=(gv('p2','indP')||'').split(/\n+/).map(x=>x.trim()).filter(x=>x&&!/Recuperación/i.test(x));
+ const nInd=Math.max(indTL.length,indPL.length);
+ let indRows='';
+ for(let k=0;k<nInd;k++){ indRows+='<tr><td>'+esc(indTL[k]||'')+'</td><td>'+esc(indPL[k]||'')+'</td></tr>'; }
+ if(gv('p2','indP')&&/Recuperación/i.test(gv('p2','indP'))) indRows+='<tr><td></td><td>Recuperación: Nota de recuperación, cuando aplica.</td></tr>';
+ return `<h3>UNIVERSIDAD PEDAGÓGICA NACIONAL FRANCISCO MORAZÁN — INFORME DOCENTE</h3><h4>DESGLOSE DE CALIFICACIONES</h4>
+ <div class="meta"><b>Código:</b> ${esc(gv('p2','codigo'))} &nbsp; <b>Asignatura:</b> ${esc(gv('p2','asig'))} &nbsp; <b>UV:</b> ${esc(gv('p2','uv'))} &nbsp; <b>Sección:</b> ${esc(gv('p2','sec'))} &nbsp; <b>Año:</b> ${esc(gv('p2','anio'))} &nbsp; <b>Periodo:</b> ${esc(gv('p2','per'))}<br>
+ <b>Centro:</b> ${esc(gv('p2','centro'))} &nbsp; <b>Sede:</b> ${esc(gv('p2','sede'))} &nbsp; <b>Carrera:</b> ${esc(gv('p2','carrera'))} &nbsp; <b>Docente:</b> ${esc(gv('p2','docente'))}</div>
+ ${(()=>{const base=[32,95,230,...Array(pt.nT).fill(42),50,...Array(pt.nP).fill(42),50,70,80];const tot=base.reduce((x,y)=>x+y,0);const f=950/tot;const cols=base.map(w=>'<col style="width:'+Math.round(w*f)+'px">').join('');return '<table style="font-size:${letra}pt;line-height:${inter};table-layout:fixed;width:950px"><colgroup>'+cols+'</colgroup>';})()}
+ <thead>
+ <tr>${th1}</tr>
+ <tr>${th2}</tr>
+ </thead><tbody>${rows||'<tr><td colspan="'+pt.n+'">Pegue la tabla o suba el Excel para ver las filas.</td></tr>'}</tbody></table>
+ <div style="font-weight:700;margin-top:10px;font-size:10px">INDICADORES</div>
+ <table class="ind"><tr><th style="width:50%">Parte Teórica</th><th style="width:50%">Parte Práctica</th></tr>
+ ${indRows||'<tr><td></td><td></td></tr>'}</table>
+ <div class="firma"><b>Docente:</b> ${esc(gv('p2','docente'))}<br><br>Firma: ________________________________<br>Fecha: ${esc(gv('p2','fecha'))}</div>`;
+}
+function p2_render(){document.getElementById('p2_doc').innerHTML=p2_docHTML();const z=parseInt(document.getElementById('p2_zoom').value)||1000;document.getElementById('preview').style.width=Math.max(z,990)+'px';}
+function p2_preview(){p2_render();document.getElementById('previewWrap').style.display='block';document.getElementById('previewWrap').scrollIntoView({behavior:'smooth'});}
+function p2_word(){
+ p2_render();
+ const papel=document.getElementById('p2_papel').value, orient=document.getElementById('p2_orient').value, m=document.getElementById('p2_margen').value;
+ const sizes={legal:[14,8.5],letter:[11,8.5],a4:[11.69,8.27]}; let [h,w]=sizes[papel]; if(orient==='portrait')[h,w]=[w,h];
+ const css=`table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #000;padding:2px 3px;text-align:center;font-size:${document.getElementById('p2_letra').value}pt}th{background:#1F3864;color:#fff}td.nombre{text-align:left}tr.alt td{background:#D9E1F2}`;
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page Section1{size:${w}in ${h}in;margin:${m}in ${m}in ${m}in ${m}in;mso-page-orientation:${orient}}div.Section1{page:Section1}body{font-family:Calibri}h3,h4{text-align:center;margin:0;font-size:14pt}h4{margin-bottom:8px}.meta{font-size:10pt;line-height:1.5}.ind td{text-align:left;vertical-align:top}.firma{text-align:center;margin-top:18px;line-height:1.9}${css}</style></head><body><div class="Section1">${document.getElementById('p2_doc').innerHTML}</div></body></html>`;
+ const blob=new Blob(['\ufeff'+html],{type:'application/msword'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(gv('p2','fname')||'Hoja_Calificaciones')+'.doc'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+// --- Lector de Excel interno (funciona sin internet; el CDN queda solo como respaldo) ---
+async function xlsxACSV(buf){
+  const u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=u8.length-22;i>=0;i--){ if(u8[i]===0x50&&u8[i+1]===0x4B&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
+  if(eocd<0) throw new Error('No es un archivo .xlsx');
+  const dec=new TextDecoder();
+  const u16=(o)=>u8[o]|(u8[o+1]<<8);
+  const u32=(o)=>u8[o]|(u8[o+1]<<8)|(u8[o+2]<<16)|(u8[o+3]<<24);
+  const total=u16(eocd+10);
+  let cd=u32(eocd+16);
+  const entries={};
+  for(let n=0;n<total;n++){
+    const method=u16(cd+10), csize=u32(cd+20), off=u32(cd+42);
+    const nlen=u16(cd+28), elen=u16(cd+30), clen=u16(cd+32);
+    const name=dec.decode(u8.slice(cd+46,cd+46+nlen));
+    entries[name]={method,csize,off};
+    cd+=46+nlen+elen+clen;
+  }
+  async function leerEntrada(name){
+    const e=entries[name]; if(!e) return null;
+    const nlen=u16(e.off+26), elen=u16(e.off+28);
+    const ini=e.off+30+nlen+elen;
+    const comp=u8.slice(ini,ini+e.csize);
+    if(e.method===0) return dec.decode(comp);
+    if(e.method===8){
+      const ds=new DecompressionStream('deflate-raw');
+      const out=await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
+      return dec.decode(out);
+    }
+    throw new Error('Compresión no soportada');
+  }
+  let compartidos=[];
+  const ss=await leerEntrada('xl/sharedStrings.xml');
+  if(ss){
+    const d=new DOMParser().parseFromString(ss,'text/xml');
+    d.querySelectorAll('si').forEach(si=>{ let t=''; si.querySelectorAll('t').forEach(tn=>{ t+=tn.textContent; }); compartidos.push(t); });
+  }
+  let hoja='xl/worksheets/sheet1.xml';
+  const wb=await leerEntrada('xl/workbook.xml');
+  if(wb){
+    const m=wb.match(/<sheet[^>]*r:id="([^"]+)"/);
+    const rels=await leerEntrada('xl/_rels/workbook.xml.rels');
+    if(m&&rels){
+      const rm=rels.match(new RegExp('Id="'+m[1]+'"[^>]*Target="([^"]+)"'));
+      if(rm) hoja='xl/'+rm[1].replace(/^\//,'');
+    }
+  }
+  const sh=await leerEntrada(hoja);
+  if(!sh) throw new Error('No se encontró la hoja');
+  const d=new DOMParser().parseFromString(sh,'text/xml');
+  const filas={}; let maxCol=0;
+  d.querySelectorAll('row').forEach(row=>{
+    const r=parseInt(row.getAttribute('r')||'1',10);
+    const celdas={};
+    row.querySelectorAll('c').forEach(c=>{
+      const ref=c.getAttribute('r')||'';
+      const letras=ref.replace(/[0-9]/g,'');
+      let ci=0; for(let i=0;i<letras.length;i++) ci=ci*26+(letras.charCodeAt(i)-64);
+      const t=c.getAttribute('t'); let v='';
+      if(t==='s'){ const ve=c.querySelector('v'); const ix=ve?parseInt(ve.textContent,10):-1; v=ix>=0?(compartidos[ix]||''):''; }
+      else if(t==='inlineStr'){ const is=c.querySelector('is'); v=is?is.textContent:''; }
+      else { const ve=c.querySelector('v'); v=ve?ve.textContent:''; }
+      celdas[ci]=v; if(ci>maxCol) maxCol=ci;
+    });
+    filas[r]=celdas;
+  });
+  const nums=Object.keys(filas).map(Number).sort((a,b)=>a-b);
+  return nums.map(r=>{
+    const celdas=filas[r]; const arr=[];
+    for(let c=1;c<=maxCol;c++) arr.push(celdas[c]||'');
+    while(arr.length&&arr[arr.length-1]==='') arr.pop();
+    return arr.join('\t');
+  }).join('\n');
+}
+async function archivoATexto(file){
+  if(/\.csv$/i.test(file.name)) return await file.text();
+  if(typeof DecompressionStream!=='undefined') return await xlsxACSV(await file.arrayBuffer());
+  if(window.XLSX){ const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; return XLSX.utils.sheet_to_csv(ws,{FS:'\t',RS:'\n'}); }
+  throw new Error('sin lector');
+}
+async function p1_cargarArchivo(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  try{ const txt=await archivoATexto(f); document.getElementById('p1_tabla').value=txt; p1_interpretar(); }
+  catch(e){ alert('No se pudo leer el archivo. Verifique que sea un .xlsx o .csv válido.'); }
+  ev.target.value='';
+}
+async function p2_cargarArchivo(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  try{ const txt=await archivoATexto(f); document.getElementById('p2_tabla').value=txt; p2_preview(); }
+  catch(e){ alert('No se pudo leer el archivo. Verifique que sea un .xlsx o .csv válido.'); }
+  ev.target.value='';
+}
+
+// --- BUSCADOR DE NOTAS (tercera parte de la original) ---
+let bn_est=[]; let bn_letra='Todas';
+const BN_EJEMPLO=`No\tCarnet\tNombre\tTeórica I\tTeórica II\tTeórica III\tTeórica IV\tTeórica V\tTotal Teórica\tPráctica I\tPráctica II\tPráctica III\tPráctica IV\tPráctica V\tTotal Práctica\tCalificación Final\tObservaciones
+1\t313198300425\tJOSE DONALDO AMAYA\t5\t5\t9\t9.7\t9.6\t6.5\t44.80\t5\t5\t7.6\t8.8\t9.8\t8.75\t44.95\t90\tAprobado
+2\t313199800894\tMARIA ELENA PEREZ LOPEZ\t4\t5\t6\t5.5\t6\t5.2\t31.70\t4\t5\t5\t6\t5\t5.5\t30.50\t62\tReprobado
+3\t313200200210\tCARLOS ANTONIO RAMOS\t8\t8.5\t7\t9\t8\t8.2\t48.70\t9\t8\t8.5\t9\t8\t8.7\t51.20\t100\tAprobado`;
+function bn_norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+function bn_parsear(texto){
+  const filas=texto.split(/\n+/).map(l=>l.split('\t').map(c=>c.trim()));
+  let hi=-1, ni=-1, fi=-1;
+  for(let i=0;i<filas.length;i++){
+    const r=filas[i];
+    const n=r.findIndex(c=>/^nombre$/i.test(c));
+    if(n>=0){
+      let f=r.findIndex(c=>/calificaci.n final/i.test(c));
+      if(f<0) f=r.findIndex(c=>/total del curso/i.test(c));
+      if(f<0) f=r.length-1;
+      hi=i; ni=n; fi=f; break;
+    }
+  }
+  const apIdx = /^apellido(s)?$/i.test((filas[hi][ni+1]||'')) ? ni+1 : -1;
+  if(hi<0) return [];
+  const tomar=(conNumero)=>{
+    const out=[];
+    for(let i=hi+1;i<filas.length;i++){
+      const r=filas[i];
+      if(/INDICADORES/i.test(r.join(' '))) break;
+      if(conNumero && (!r[0] || !/^\d+$/.test(r[0]))) continue;
+      let nombre=r[ni]||'';
+      if(apIdx>=0) nombre=(nombre+' '+(r[apIdx]||'')).trim();
+      if(!nombre || /^nombre$/i.test(nombre)) continue;
+      const fin=Math.round(parseFloat((r[fi]||'').replace(',','.'))||0);
+      let obs=(fi+1<r.length)?(r[fi+1]||''):'';
+      if(!obs) obs=fin>=65?'Aprobado':(fin>0?'Reprobado':'Sin nota');
+      out.push({nombre,fin,obs});
+    }
+    return out;
+  };
+  let out=tomar(true);
+  if(!out.length) out=tomar(false);
+  out.sort((x,y)=>bn_norm(x.nombre).localeCompare(bn_norm(y.nombre)));
+  return out;
+}
+function bn_letras(){   const letras=['Todas','A','B','C','D','E','F','G','H','I','J','K','L','M','N','Ñ','O','P','Q','R','S','T','U','V','W','X','Y','Z'];   document.getElementById('bn_letras').innerHTML=letras.map(l=>'<button class="'+(l===bn_letra?'on':'')+'" onclick="document.getElementById(\'bn_q\').value=\'\';bn_letra=\''+l+'\';bn_render()">'+l+'</button>').join(''); }
+function bn_buscar(){   const q=bn_norm(document.getElementById('bn_q').value);   if(q) bn_letra='Todas';   bn_render(); }
+function bn_filtrados(){   const q=bn_norm(document.getElementById('bn_q').value);   return bn_est.filter(e=>{     if(bn_letra!=='Todas'){       const primero=(bn_norm(e.nombre).split(/\s+/)[0]||'');       if(!primero.startsWith(bn_norm(bn_letra))) return false;     }     if(!q) return true;     const w=bn_norm(e.nombre).split(/\s+/);     return (w[0]||'').includes(q)||(w[1]||'').includes(q)||bn_norm(e.nombre).includes(q);   }); }
+function bn_render(){   bn_letras();   const list=bn_filtrados();
+  document.getElementById('bn_total').textContent=bn_est.length+' estudiantes';
+  document.getElementById('bn_encontrados').textContent=list.length;
+  const lista=document.getElementById('bn_lista');
+  if(bn_est.length===0){
+    lista.innerHTML='<div class="card" style="margin-top:12px;text-align:center"><p class="note" style="border:0;background:none">Carga un archivo o usa la tabla de ejemplo para buscar estudiantes.</p></div>';
+  } else if(list.length===0){
+    lista.innerHTML='<div class="card" style="margin-top:12px;text-align:center"><p class="note" style="border:0;background:none">No hay coincidencias con ese nombre o letra.</p></div>';
+  } else {
+    lista.innerHTML=list.map(e=>{
+      const idx=bn_est.indexOf(e);
+      const cls=e.fin>=65?'ok':(e.fin>0?'bad':'mid');
+      const txt=e.fin>=65?'Aprobado':(e.fin>0?'Reprobado':'Sin nota');
+      return '<button class="student" style="padding:14px 16px" onclick="bn_detalle('+idx+')"><span style="font-size:17px"><b>'+esc(e.nombre)+'</b><br><small>'+esc(e.obs||'')+'</small></span><span class="badge '+cls+'" style="font-size:16px">'+e.fin+' · '+txt+'</span></button>';
+    }).join('');
+  }
+    document.getElementById('bn_detalle').innerHTML=''; bn_actual=-1; }
+let bn_actual=-1, bn_ant=-1, bn_sig=-1;
+function bn_detalle(idx){   const e=bn_est[idx]; if(!e) return;   bn_actual=idx;
+  const list=bn_filtrados();   const pos=Math.max(0,list.indexOf(e));
+  const cls=e.fin>=65?'ok':(e.fin>0?'bad':'mid');   const txt=e.fin>=65?'Aprobado':(e.fin>0?'Reprobado':'Sin nota');
+  bn_ant=bn_est.indexOf(list[(pos-1+list.length)%list.length]);   bn_sig=bn_est.indexOf(list[(pos+1)%list.length]);
+  document.getElementById('bn_detalle').innerHTML='<div class="card" style="margin-top:14px;text-align:center;padding:28px 18px">'
+    +'<p class="note" style="border:0;background:none;padding:0;margin:0">Estudiante '+(pos+1)+' de '+list.length+(bn_letra!=='Todas'?' · Letra '+bn_letra:'')+'</p>'
+    +'<h3 style="font-size:36px;line-height:1.15;margin:12px 0">'+esc(e.nombre)+'</h3>'
+    +'<p style="font-size:76px;font-weight:900;margin:8px 0;line-height:1">'+e.fin+'</p>'
+    +'<p><span class="badge '+cls+'" style="font-size:19px;padding:9px 20px">'+txt+'</span></p>'
+    +'<p class="note" style="border:0;background:none;padding:0">Observaciones: '+esc(e.obs||'-')+'</p>'
+    +'<div class="btns" style="justify-content:center;margin-top:16px">'
+    +'<button class="gray" style="font-size:16px;padding:13px 22px" onclick="bn_detalle(bn_ant)">◀ Anterior</button>'
+    +'<button class="primary" style="font-size:16px;padding:13px 22px" onclick="bn_copiar('+idx+')">Copiar nota</button>'
+    +'<button class="gray" style="font-size:16px;padding:13px 22px" onclick="bn_detalle(bn_sig)">Siguiente ▶</button>'
+    +'</div><p class="note" style="border:0;background:none;padding:0;margin-top:10px">También puede moverse con las flechas ◀ ▶ del teclado.</p></div>';
+  document.getElementById('bn_detalle').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+document.addEventListener('keydown',ev=>{   if(bn_actual<0) return;   const t=ev.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;   if(ev.key==='ArrowLeft') bn_detalle(bn_ant);   if(ev.key==='ArrowRight') bn_detalle(bn_sig); });
+function bn_copiar(idx){
+  const e=bn_est[idx]; if(!e) return;
+  const t=e.nombre+' — Calificación Final: '+e.fin+' ('+(e.obs||'')+')';
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  const m=document.getElementById('bn_copiado'); if(m) m.style.display='block';
+}
+function bn_usarP2(){
+  const t=(document.getElementById('p2_tabla').value||'').trim();
+  if(!t){ document.getElementById('bn_lista').innerHTML='<p class="note">Primero pegue o suba la tabla en la pestaña 2.</p>'; return; }
+  bn_est=bn_parsear(t); bn_render();
+}
+function bn_ejemplo(){ bn_est=bn_parsear(BN_EJEMPLO); bn_render(); }
+function bn_limpiar(){ bn_est=[]; bn_letra='Todas'; document.getElementById('bn_q').value=''; bn_render(); }
+async function bn_cargarArchivo(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  try{ bn_est=bn_parsear(await archivoATexto(f)); bn_render(); }
+  catch(e){ document.getElementById('bn_lista').innerHTML='<p class="note">No se pudo leer el archivo.</p>'; }
+  ev.target.value='';
+}
+bn_render();
+</script></body></html>
